@@ -1,5 +1,5 @@
-// config.js - Global Developer AI Configuration
-// Put your free Gemini or Groq API key here. It is used automatically across the entire extension.
+// config.example.js - Template Developer AI Configuration
+// Copy this file to scripts/config.js and paste your Gemini or Groq API key.
 
 const CONFIG = {
   // Provider options: "gemini" (recommended, free & fast) or "groq"
@@ -8,9 +8,9 @@ const CONFIG = {
   // Model: gemini-2.0-flash / gemini-1.5-flash
   GEMINI_MODEL: "gemini-2.0-flash",
 
-  // Developer API Key: Paste your key here once
+  // Developer API Key: Paste your key here
   // Get free key at: https://aistudio.google.com/app/apikey
-  GEMINI_API_KEY: "",
+  GEMINI_API_KEY: "YOUR_GEMINI_API_KEY_HERE",
 
   // Groq API Key (Optional alternative)
   GROQ_API_KEY: "",

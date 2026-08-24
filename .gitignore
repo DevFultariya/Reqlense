@@ -9,3 +9,4 @@ Thumbs.db
 # Environment & API keys
 .env
 .env.local
+scripts/config.js
