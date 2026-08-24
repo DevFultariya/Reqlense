@@ -1,0 +1,38 @@
+{
+  "manifest_version": 3,
+  "name": "ReqLens AI - Live Meeting Requirement Copilot",
+  "short_name": "ReqLens AI",
+  "version": "2.0.0",
+  "description": "Real-time AI requirement engineering for Google Meet & Zoom: detects ambiguities, asks clarifications, and refines FRs & NFRs.",
+  "permissions": [
+    "sidePanel",
+    "storage",
+    "activeTab",
+    "scripting"
+  ],
+  "host_permissions": [
+    "https://meet.google.com/*",
+    "https://*.zoom.us/*",
+    "https://teams.microsoft.com/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "side_panel": {
+    "default_path": "sidepanel.html"
+  },
+  "action": {
+    "default_popup": "popup.html"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://meet.google.com/*",
+        "https://*.zoom.us/*",
+        "https://teams.microsoft.com/*"
+      ],
+      "js": ["content_script.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}

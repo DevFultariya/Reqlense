@@ -1,0 +1,11 @@
+# Node & dependencies
+node_modules/
+.npm
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Environment & API keys
+.env
+.env.local

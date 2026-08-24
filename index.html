@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ReqLens AI - Live Meeting Requirement Copilot</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles/sidepanel.css" />
+  <style>
+    body {
+      max-width: 960px;
+      margin: 0 auto;
+      border-left: 1px solid var(--border-glass);
+      border-right: 1px solid var(--border-glass);
+      box-shadow: 0 0 50px rgba(0, 0, 0, 0.5);
+    }
+    .standalone-banner {
+      background: linear-gradient(90deg, #1e1b4b 0%, #0f172a 100%);
+      border-bottom: 1px solid rgba(99, 102, 241, 0.3);
+      padding: 10px 16px;
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: #c7d2fe;
+    }
+    .standalone-badge {
+      background: rgba(99, 102, 241, 0.3);
+      border: 1px solid #818cf8;
+      color: #e0e7ff;
+      padding: 2px 8px;
+      border-radius: 12px;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body data-theme="dark">
+  <div class="standalone-banner">
+    <div>
+      <span class="standalone-badge">ReqLens AI</span>
+      <span style="margin-left: 8px;">Real-Time AI Requirement Engineering for Google Meet & Zoom</span>
+    </div>
+    <div style="font-size: 11px; color: var(--text-muted);">
+      Manifest V3 Chrome Extension Ready
+    </div>
+  </div>
+
+  <!-- Header -->
+  <header class="app-header">
+    <div class="brand-wrapper">
+      <div class="brand-icon">⚡</div>
+      <div>
+        <h1 class="brand-title">ReqLens AI</h1>
+        <div class="brand-subtitle">
+          <span class="status-dot"></span>
+          <span id="header-status-text">Live Meeting Requirement Copilot</span>
+        </div>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button id="theme-toggle-btn" class="btn-icon" title="Toggle Theme">🌓</button>
+    </div>
+  </header>
+
+  <!-- Live Ingestion Control Bar -->
+  <div style="background: rgba(15, 23, 42, 0.95); border-bottom: 1px solid var(--border-glass); padding: 8px 12px; display: flex; flex-direction: column; gap: 6px;">
+    <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px;">
+      <div style="display: flex; align-items: center; gap: 6px; font-size: 11.5px; color: #38bdf8;">
+        <span style="display:inline-block; width:7px; height:7px; border-radius:50%; background:#34d399; box-shadow:0 0 8px #34d399;"></span>
+        <span id="connection-status-label">Listening: Google Meet / Zoom Captions</span>
+      </div>
+      <div style="display: flex; gap: 6px;">
+        <button id="mic-toggle-btn" class="btn-secondary" style="font-size: 11px; padding: 4px 8px; color: #fda4af;">
+          🎤 Live Mic: Off
+        </button>
+        <button id="clear-stream-btn" class="btn-secondary" style="font-size: 11px; padding: 4px 8px;">
+          🔄 Clear
+        </button>
+      </div>
+    </div>
+    <!-- Live Input Row -->
+    <div style="display: flex; gap: 6px;">
+      <input type="text" id="live-speaker-input" class="custom-input" placeholder="Speaker" value="Speaker" style="max-width: 90px;" />
+      <input type="text" id="live-utterance-input" class="custom-input" placeholder="Speak in meeting or type any statement..." />
+      <button id="send-live-chunk-btn" class="btn-primary" style="padding: 4px 10px; font-size: 11px;">Send</button>
+    </div>
+  </div>
+
+  <!-- Nav Tabs -->
+  <nav class="nav-tabs-container">
+    <button class="nav-tab active" data-tab="tab-stream">
+      🎙️ Stream <span id="badge-stream" class="tab-badge green">0</span>
+    </button>
+    <button class="nav-tab" data-tab="tab-clarify">
+      ❓ Clarify <span id="badge-clarify" class="tab-badge">0</span>
+    </button>
+    <button class="nav-tab" data-tab="tab-requirements">
+      📋 Specs <span id="badge-specs" class="tab-badge green">0</span>
+    </button>
+    <button class="nav-tab" data-tab="tab-compare">
+      ⚖️ Diff & Gain
+    </button>
+  </nav>
+
+  <!-- Main Views -->
+  <main class="main-view">
+    <!-- TAB 1: Live Stream -->
+    <section id="tab-stream" class="tab-pane active">
+      <div class="transcript-container" id="transcript-feed">
+        <div class="transcript-bubble" style="text-align: center; color: var(--text-muted); font-size: 12px; padding: 28px;">
+          🟢 <strong>ReqLens AI Ready</strong><br/>
+          Turn on Closed Captions in <strong>Google Meet</strong> or <strong>Zoom</strong>, or click <strong>"🎤 Live Mic"</strong> or type a statement above to analyze any real meeting live.
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: Clarification Hub -->
+    <section id="tab-clarify" class="tab-pane">
+      <div class="req-section-header">
+        <span class="req-section-title">Live Clarification Questions</span>
+        <button id="resolve-all-btn" class="btn-secondary" style="font-size: 11px; padding: 4px 8px;">⚡ Auto-Apply Suggested</button>
+      </div>
+      <div class="clarification-list" id="clarifications-feed">
+        <div style="text-align:center; padding: 30px; color: var(--text-muted); font-size: 12px;">
+          No vague statements detected yet. As participants speak in the meeting, AI will evaluate statements and generate intelligent clarification questions here.
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: Requirements Engine (FR & Categorized NFR) -->
+    <section id="tab-requirements" class="tab-pane">
+      <div class="control-row" style="margin-bottom: 4px;">
+        <div style="display: flex; gap: 4px;">
+          <button class="btn-secondary req-filter-btn active" data-filter="all" style="font-size:11px; padding:4px 8px;">All</button>
+          <button class="btn-secondary req-filter-btn" data-filter="fr" style="font-size:11px; padding:4px 8px;">FRs</button>
+          <button class="btn-secondary req-filter-btn" data-filter="nfr" style="font-size:11px; padding:4px 8px;">NFRs</button>
+        </div>
+        <div style="font-size: 11px; color: var(--text-muted);">
+          Extracted Dynamically from Live Meeting
+        </div>
+      </div>
+
+      <!-- Functional Requirements Section -->
+      <div id="fr-container" style="display: flex; flex-direction: column; gap: 8px;">
+        <div class="req-section-header">
+          <span class="req-section-title">Functional Requirements (FR)</span>
+        </div>
+        <div id="fr-list" style="display: flex; flex-direction: column; gap: 8px;">
+          <div style="text-align:center; padding: 20px; color: var(--text-muted); font-size: 12px;">
+            No Functional Requirements extracted yet. Start speaking in your meeting.
+          </div>
+        </div>
+      </div>
+
+      <!-- Non-Functional Requirements Section -->
+      <div id="nfr-container" style="display: flex; flex-direction: column; gap: 8px; margin-top: 10px;">
+        <div class="req-section-header">
+          <span class="req-section-title">Categorized Non-Functional Requirements (NFR)</span>
+        </div>
+        <div id="nfr-list" style="display: flex; flex-direction: column; gap: 8px;">
+          <div style="text-align:center; padding: 20px; color: var(--text-muted); font-size: 12px;">
+            No Non-Functional Requirements extracted yet. Start speaking in your meeting.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: Old vs. New Comparison & Efficiency Matrix -->
+    <section id="tab-compare" class="tab-pane">
+      <!-- Quality Score Banner -->
+      <div class="scorecard-banner">
+        <div>
+          <div style="font-size: 10.5px; font-weight: 700; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.5px;">ISO-25010 Quality Score</div>
+          <div class="score-main-value" id="overall-refined-score">0<span style="font-size: 15px; color: var(--text-muted);">/100</span></div>
+          <div class="score-delta-badge" id="overall-delta-badge">▲ +0% Net Efficiency Gain</div>
+        </div>
+        <div style="text-align: right;">
+          <div style="font-size: 10.5px; color: var(--text-muted);">Old Baseline (Before Clarification)</div>
+          <div style="font-size: 18px; font-weight: 700; color: var(--accent-rose);" id="overall-baseline-score">0/100</div>
+          <div style="font-size: 9.5px; color: #fda4af;" id="baseline-status-label">Awaiting Meeting Ingestion</div>
+        </div>
+      </div>
+
+      <!-- Metric Dimension Comparison Bars -->
+      <div class="control-panel-card">
+        <div class="req-section-title" style="margin-bottom: 4px;">Evaluation Dimension Breakdown</div>
+        <div class="metric-bar-group" id="metric-bars-container">
+          <div style="text-align:center; padding: 15px; color: var(--text-muted); font-size: 12px;">
+            Awaiting meeting transcript to calculate ISO-25010 requirement quality dimensions.
+          </div>
+        </div>
+      </div>
+
+      <!-- Side-by-Side Old vs. New Comparison Cards -->
+      <div class="req-section-header" style="margin-top: 6px;">
+        <span class="req-section-title">Old vs. New Requirement Diff</span>
+      </div>
+      <div id="diff-cards-container" style="display: flex; flex-direction: column; gap: 10px;">
+        <div style="text-align: center; color: var(--text-muted); font-size: 12px; padding: 16px;">
+          As requirements are extracted and clarified, direct Old (Baseline) vs. New (Regenerated) diffs will be rendered here.
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Scripts -->
+  <script src="scripts/config.js"></script>
+  <script src="scripts/ai_service.js"></script>
+  <script src="scripts/requirement_parser.js"></script>
+  <script src="scripts/evaluator.js"></script>
+  <script src="scripts/sidepanel.js"></script>
+</body>
+</html>
